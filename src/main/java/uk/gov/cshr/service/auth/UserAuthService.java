@@ -3,7 +3,6 @@ package uk.gov.cshr.service.auth;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Component;
 import uk.gov.cshr.client.model.IdentityDto;
 import uk.gov.cshr.config.CustomOAuth2User;
@@ -24,12 +23,12 @@ public class UserAuthService implements IUserAuthService {
     }
 
     @Override
-    public Jwt getBearerTokenFromUserAuth() {
+    public String getBearerTokenFromUserAuth() {
         try {
-            return getAuthentication().getToken();
+            return getAuthentication().getToken().getTokenValue();
         } catch (ClientAuthenticationErrorException e) {
-            log.warn("User token is null");
-            return null;
+            log.error("CustomOAuth2user does not exist in security context. Returning blank token");
+            return "";
         }
     }
 
