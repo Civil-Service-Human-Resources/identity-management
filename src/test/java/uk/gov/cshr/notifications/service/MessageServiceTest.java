@@ -21,6 +21,8 @@ public class MessageServiceTest {
 
     private final String suspensionMessageTemplateId = "suspensionMessageTemplateId";
 
+    private final String requiredLearningTemplateName = "requiredLearningTemplateName";
+
     private final String deletionMessageTemplateId = "deletionMessageTemplateId";
 
     private final String deletedMessageTemplateId = "deletedMessageTemplateId";
@@ -35,6 +37,7 @@ public class MessageServiceTest {
             deletionMessageTemplateId,
             deletedMessageTemplateId,
             reactivationTemplateId,
+            requiredLearningTemplateName,
             resetUrl,
             reactivationUrl,
             messageDtoFactory);

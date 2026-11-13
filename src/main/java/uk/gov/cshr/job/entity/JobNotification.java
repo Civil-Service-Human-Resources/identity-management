@@ -31,4 +31,11 @@ public class JobNotification {
 
     @Column(nullable = false, length = 50)
     private String userId;
+
+    public JobNotification(JobExecution jobExecution, JobNotificationType notificationType, LocalDateTime sentTimestamp, String userId) {
+        this.jobExecution = jobExecution;
+        this.notificationType = notificationType;
+        this.sentTimestamp = sentTimestamp;
+        this.userId = userId;
+    }
 }

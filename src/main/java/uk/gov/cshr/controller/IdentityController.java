@@ -139,7 +139,7 @@ public class IdentityController extends BaseIdentityController {
         if (civilServantDto != null) {
             model.addAttribute("civilServantId", civilServantDto.getUserId());
 
-            FormattedOrganisationalUnitNames formattedOrganisationNames = cslService.getFormattedOrganisationNames();
+            FormattedOrganisationalUnitNames formattedOrganisationNames = cslService.getAllFormattedOrganisationNames();
             model.addAttribute("formattedOrganisationNames", formattedOrganisationNames.getNames());
 
             List<FormattedOrganisationalUnitName> assignedFormattedOrganisationNames = emptyList();
