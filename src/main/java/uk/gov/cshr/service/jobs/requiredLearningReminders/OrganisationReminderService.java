@@ -7,15 +7,14 @@ import uk.gov.cshr.domain.jobs.requiredLearningReminders.ProposedNotificationMap
 import uk.gov.cshr.job.entity.JobExecution;
 import uk.gov.cshr.job.entity.requiredLearningReminders.ProposedReminder;
 import uk.gov.cshr.job.entity.requiredLearningReminders.ReminderOrganisation;
+import uk.gov.cshr.job.entity.requiredLearningReminders.RequiredLearningReminderNotification;
 import uk.gov.cshr.job.repository.requiredLearningReminders.ProposedReminderRepository;
 import uk.gov.cshr.job.repository.requiredLearningReminders.ReminderOrganisationRepository;
 import uk.gov.cshr.service.cslService.CslService;
 import uk.gov.cshr.utils.IUtilService;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Set;
+import java.util.*;
 
 @Service
 @Slf4j
@@ -35,14 +34,15 @@ public class OrganisationReminderService {
         this.utilService = utilService;
     }
 
-    public ProposedNotificationMap fetchReminderOrganisationForUnprocessedUsers() {
+    public ReminderOrganisation fetchReminderOrganisationForUnprocessedUsers() {
         ReminderOrganisation reminderOrganisation = reminderOrganisationRepository.findFirstByProposedRemindersNotEmpty();
         if (reminderOrganisation.getProposedReminders().isEmpty()) {
             log.info("No users found for department {}. Skipping", reminderOrganisation.getOrganisationId());
             return null;
         }
         log.info("Found {} users", reminderOrganisation.getProposedReminders().size());
-        return ProposedNotificationMap.build(reminderOrganisation);
+        return reminderOrganisation;
+//        return ProposedNotificationMap.build(reminderOrganisation);
     }
 
     public Collection<ReminderOrganisation> fetchAndStoreOrganisationReminderActions(JobExecution job, Integer daysToDeadline) {
@@ -73,7 +73,26 @@ public class OrganisationReminderService {
         reminderOrganisationRepository.save(reminderOrganisation);
     }
 
-    public void deleteProposedReminders(Set<String> uids) {
-        proposedReminderRepository.deleteByUserUidIn(uids);
+    public void deleteProposedReminders(ReminderOrganisation reminderOrganisation, ProposedNotificationMap proposedNotifications) {
+        reminderOrganisation.getProposedReminders().removeIf(p -> proposedNotifications.containsKey(p.getUserUid()));
+        reminderOrganisationRepository.save(reminderOrganisation);
+    }
+
+    public ReminderOrganisation filterBySentNotifications(ReminderOrganisation reminderOrganisation, Collection<RequiredLearningReminderNotification> sentRemindersByUserId) {
+        Map<String, Collection<String>> sentReminderMap = new HashMap<>();
+        sentRemindersByUserId.forEach(requiredLearningReminderNotification -> {
+            Collection<String> userReminderCourseIds = sentReminderMap.getOrDefault(requiredLearningReminderNotification.getUserId(), new ArrayList<>());
+            userReminderCourseIds.add(requiredLearningReminderNotification.getCourseId());
+            sentReminderMap.put(requiredLearningReminderNotification.getUserId(), userReminderCourseIds);
+        });
+        Collection<String> courseIds = reminderOrganisation.getCourseIds();
+        reminderOrganisation.getProposedReminders()
+                .removeIf(p -> sentReminderMap.getOrDefault(p.getUserUid(), Set.of()).containsAll(courseIds));
+        return reminderOrganisationRepository.save(reminderOrganisation);
+    }
+
+    public ReminderOrganisation filterByProposedReminders(ReminderOrganisation reminderOrganisation, Collection<ProposedReminder> proposedReminders) {
+        reminderOrganisation.getProposedReminders().removeIf(p -> !proposedReminders.contains(p));
+        return reminderOrganisationRepository.save(reminderOrganisation);
     }
 }
