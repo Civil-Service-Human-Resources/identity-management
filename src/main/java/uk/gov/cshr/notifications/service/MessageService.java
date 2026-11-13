@@ -7,6 +7,7 @@ import uk.gov.cshr.identity.entity.Reactivation;
 import uk.gov.cshr.notifications.dto.MessageDto;
 import uk.gov.cshr.notifications.dto.factory.MessageDtoFactory;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -23,6 +24,8 @@ public class MessageService {
 
     private final String reactivationTemplateName;
 
+    private final String requiredLearningTemplateName;
+
     private final String resetUrl;
 
     private final String reactivationUrl;
@@ -31,6 +34,7 @@ public class MessageService {
                           @Value("${govNotify.templateName.accountDeletion}") String deletionMessageTemplateName,
                           @Value("${govNotify.templateName.accountDeleted}") String deletedMessageTemplateName,
                           @Value("${govNotify.templateName.reactivation}") String reactivationTemplateName,
+                          @Value("${govNotify.templateName.requiredLearningReminder}") String requiredLearningTemplateName,
                           @Value("${identity.reset-uri}") String resetUrl,
                           @Value("${identity.reactivation-url}") String reactivationUrl,
                           MessageDtoFactory messageDtoFactory
@@ -40,6 +44,7 @@ public class MessageService {
         this.deletionMessageTemplateName = deletionMessageTemplateName;
         this.deletedMessageTemplateName = deletedMessageTemplateName;
         this.reactivationTemplateName = reactivationTemplateName;
+        this.requiredLearningTemplateName = requiredLearningTemplateName;
         this.resetUrl = resetUrl;
         this.reactivationUrl = reactivationUrl;
     }
@@ -78,4 +83,12 @@ public class MessageService {
 
         return messageDtoFactory.create(identity.getEmail(), reactivationTemplateName, map);
     }
+
+    public MessageDto createRequiredLearningDueMessage(Integer deadlineDays, Collection<String> courseTitles, String email) {
+        Map<String, Object> personalisation = new HashMap<>();
+        personalisation.put("periodPermission", String.format("%s days", deadlineDays));
+        personalisation.put("requiredLearning", courseTitles);
+        return messageDtoFactory.create(email, requiredLearningTemplateName, personalisation);
+    }
+
 }

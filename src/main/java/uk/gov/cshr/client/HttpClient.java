@@ -9,11 +9,16 @@ import org.springframework.http.RequestEntity;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.UriComponentsBuilder;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 import uk.gov.cshr.client.exception.NotFoundException;
 import uk.gov.cshr.client.exception.ValidationException;
 import uk.gov.cshr.client.model.ErrorDto;
+import uk.gov.cshr.client.model.PagedResponse;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Slf4j
 @AllArgsConstructor
@@ -25,6 +30,36 @@ public class HttpClient implements IHttpClient {
             .build();
 
     private final RestTemplate restTemplate;
+
+    @Override
+    public <T, R extends PagedResponse<T>, B> List<T> postPaginatedRequest(Class<R> pagedResponseClass, UriComponentsBuilder url, Integer maxPageSize, B body) {
+        List<T> results = new ArrayList<>();
+        int totalPages = 1;
+        url.queryParam("size", maxPageSize).queryParam("page", 0);
+        for (int i = 0; i < totalPages; i++) {
+            RequestEntity<B> request = RequestEntity.post(url.build().toUriString()).body(body);
+            R response = executeRequest(request, pagedResponseClass);
+            results.addAll(response.getContent());
+            totalPages = response.getTotalPages();
+            url.replaceQueryParam("page", i + 1);
+        }
+        return results;
+    }
+
+    @Override
+    public <T, R extends PagedResponse<T>> List<T> getPaginatedRequest(Class<R> pagedResponseClass, UriComponentsBuilder url, Integer maxPageSize) {
+        List<T> results = new ArrayList<>();
+        int totalPages = 1;
+        url.queryParam("size", maxPageSize).queryParam("page", 0);
+        for (int i = 0; i < totalPages; i++) {
+            RequestEntity<Void> request = RequestEntity.get(url.build().toUriString()).build();
+            R response = executeRequest(request, pagedResponseClass);
+            results.addAll(response.getContent());
+            totalPages = response.getTotalPages();
+            url.replaceQueryParam("page", i + 1);
+        }
+        return results;
+    }
 
     private <T, R> ResponseEntity<T> executeRawRequest(RequestEntity<R> request, Class<T> responseClass) {
         try {

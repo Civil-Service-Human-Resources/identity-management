@@ -7,12 +7,7 @@ import java.util.Map;
 
 @Component
 public class MessageDtoFactory {
-    public MessageDto create(String recipient, String templateName, Map<String, String> personalisation) {
-        MessageDto messageDto = new MessageDto();
-        messageDto.setRecipient(recipient);
-        messageDto.setName(templateName);
-        messageDto.setPersonalisation(personalisation);
-
-        return messageDto;
+    public MessageDto create(String recipient, String templateName, Map<String, ?> personalisation) {
+        return new MessageDto(personalisation, recipient, templateName);
     }
 }

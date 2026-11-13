@@ -531,7 +531,7 @@ public class IdentityControllerTest extends IntegrationTestBase {
         FormattedOrganisationalUnitNames formattedNames = new FormattedOrganisationalUnitNames(Collections.emptyList());
         when(identityRepository.findFirstByUid(UID)).thenReturn(Optional.of(identity));
         when(csrsService.getCivilServant(UID)).thenReturn(civilServantDto);
-        when(cslService.getFormattedOrganisationNames()).thenReturn(formattedNames);
+        when(cslService.getAllFormattedOrganisationNames()).thenReturn(formattedNames);
         mockMvc.perform(
                         get("/identities/update/" + UID + "/other-organisation-access")
                                 .with(csrf())
@@ -542,7 +542,7 @@ public class IdentityControllerTest extends IntegrationTestBase {
                 .andExpect(model().attribute("identity", identity))
                 .andExpect(model().attribute("formattedOrganisationNames", formattedNames.getNames()));
         verify(csrsService).getCivilServant(UID);
-        verify(cslService).getFormattedOrganisationNames();
+        verify(cslService).getAllFormattedOrganisationNames();
         verify(reactivationService, never()).getLatestReactivationForEmail(anyString());
         verify(roleRepository, never()).findAll();
     }

@@ -11,5 +11,7 @@ public class StubService {
 
     private final CslServiceStubService cslServiceStubService;
     private final IdentityServiceStubService identityServiceStubService;
+    private final CsrsStubService csrsStubService;
+    private final NotificationServiceStubService notificationServiceStubService;
 
 }

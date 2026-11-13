@@ -1,12 +1,18 @@
 package uk.gov.cshr.notifications.dto;
 
-import lombok.Data;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.util.Map;
 
-@Data
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class MessageDto {
-    private Map<String, String> personalisation;
+    private Map<String, ?> personalisation;
     private String recipient;
     private String name;
 }

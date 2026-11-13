@@ -20,8 +20,17 @@ public class RequiredLearningReminderNotification implements Serializable {
     private Integer id;
 
     @OneToOne
-    private JobNotification jobNotificationId;
+    private JobNotification jobNotification;
 
     @Column(length = 50)
     private String courseId;
+
+    public String getUserId() {
+        return jobNotification.getUserId();
+    }
+
+    public RequiredLearningReminderNotification(JobNotification jobNotification, String courseId) {
+        this.jobNotification = jobNotification;
+        this.courseId = courseId;
+    }
 }

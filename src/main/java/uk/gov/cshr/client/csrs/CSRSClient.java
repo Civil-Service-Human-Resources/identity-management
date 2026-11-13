@@ -5,28 +5,35 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.RequestEntity;
 import org.springframework.stereotype.Component;
+import org.springframework.web.util.UriComponentsBuilder;
 import uk.gov.cshr.client.IHttpClient;
 import uk.gov.cshr.client.exception.NotFoundException;
+import uk.gov.cshr.client.model.StringPagedResponse;
 import uk.gov.cshr.service.csrs.AgencyTokenDto;
 import uk.gov.cshr.service.csrs.CivilServantDto;
 import uk.gov.cshr.service.csrs.UpdateOtherOrgUnitsParams;
+
+import java.util.List;
 
 @Component
 @Slf4j
 public class CSRSClient implements ICSRSClient {
 
     private final IHttpClient httpClient;
+    private final String civilServantUrl;
     private final String csrsDeleteUrl;
     private final String csrsGetCivilServantUrl;
     private final String agencyTokensUrl;
     private final String updateOtherOrgUnitsUrl;
 
     public CSRSClient(@Qualifier("csrsHttpClient") IHttpClient httpClient,
+                      @Value("${csrs.civilServantUrl}") String civilServantUrl,
                       @Value("${csrs.deleteUrl}") String csrsDeleteUrl,
                       @Value("${csrs.getCivilServant}") String csrsGetCivilServantUrl,
                       @Value("${csrs.getAgencyToken}") String agencyTokensUrl,
                       @Value("${csrs.updateOtherOrgUnitsUrl}") String updateOtherOrgUnitsUrl) {
         this.httpClient = httpClient;
+        this.civilServantUrl = civilServantUrl;
         this.csrsDeleteUrl = csrsDeleteUrl;
         this.csrsGetCivilServantUrl = csrsGetCivilServantUrl;
         this.agencyTokensUrl = agencyTokensUrl;
@@ -61,6 +68,13 @@ public class CSRSClient implements ICSRSClient {
         RequestEntity<UpdateOtherOrgUnitsParams> requestEntity = RequestEntity.patch(String.format(updateOtherOrgUnitsUrl, civilServantId))
                 .body(updateOtherOrgUnitsParams);
         return httpClient.executeRequest(requestEntity, String.class);
+    }
+
+    @Override
+    public List<String> getCivilServantUidsForOrganisation(Integer organisationId) {
+        UriComponentsBuilder url = UriComponentsBuilder.fromPath(civilServantUrl);
+        url.queryParam("organisationId", organisationId);
+        return httpClient.getPaginatedRequest(StringPagedResponse.class, url, 200);
     }
 
 }
