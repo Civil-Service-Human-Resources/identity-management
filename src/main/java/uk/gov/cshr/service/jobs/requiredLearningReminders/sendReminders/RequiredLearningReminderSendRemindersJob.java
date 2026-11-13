@@ -2,10 +2,10 @@ package uk.gov.cshr.service.jobs.requiredLearningReminders.sendReminders;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import uk.gov.cshr.client.cslService.models.LearnerRecordEvent;
 import uk.gov.cshr.domain.jobs.JobType;
 import uk.gov.cshr.domain.jobs.requiredLearningReminders.ProposedNotificationMap;
 import uk.gov.cshr.job.entity.JobExecution;
+import uk.gov.cshr.job.entity.requiredLearningReminders.ReminderOrganisation;
 import uk.gov.cshr.job.entity.requiredLearningReminders.RequiredLearningReminderNotification;
 import uk.gov.cshr.service.cslService.CslService;
 import uk.gov.cshr.service.jobs.ConfiguredJob;
@@ -13,6 +13,7 @@ import uk.gov.cshr.service.jobs.requiredLearningReminders.OrganisationReminderSe
 import uk.gov.cshr.service.jobs.requiredLearningReminders.RequiredLearningReminderNotificationService;
 import uk.gov.cshr.service.security.IdentityService;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.Map;
 
@@ -39,18 +40,19 @@ public class RequiredLearningReminderSendRemindersJob extends ConfiguredJob<Requ
     }
 
     public void run(JobExecution jobExecution) {
-        ProposedNotificationMap proposedNotifications = organisationReminderService.fetchReminderOrganisationForUnprocessedUsers();
+        ReminderOrganisation reminderOrganisation = organisationReminderService.fetchReminderOrganisationForUnprocessedUsers();
         log.info("Filtering users out that have already been sent a reminder today");
-        Collection<RequiredLearningReminderNotification> sentRemindersByUserId = requiredLearningReminderNotificationService.getSentRemindersByUserIdForToday(proposedNotifications.keySet(), proposedNotifications.getCourses().keySet());
-        proposedNotifications.filterOutReminders(sentRemindersByUserId);
+        Collection<RequiredLearningReminderNotification> sentRemindersByUserId = requiredLearningReminderNotificationService.getSentRemindersForOrganisationToday(reminderOrganisation);
+        reminderOrganisation = organisationReminderService.filterBySentNotifications(reminderOrganisation, sentRemindersByUserId);
         log.info("Filtering user list down to first {} users", config.getUsersToProcess());
-        proposedNotifications = proposedNotifications.filterByUserCount(config.getUsersToProcess());
+        ProposedNotificationMap proposedNotifications = reminderOrganisation.getNotificationMap(config.getUsersToProcess());
         log.info("Processing {} users", proposedNotifications.size());
-        Collection<LearnerRecordEvent> events = cslService.getCompletedLearnerRecordEvents(proposedNotifications.keySet(), proposedNotifications.getCourses().keySet(), proposedNotifications.getEarliestLearningPeriod());
-        proposedNotifications.filterByLearnerRecordEvents(events);
+        Map<String, Map<String, LocalDateTime>> events = cslService.getCompletedLearnerRecordEventsAsMap(proposedNotifications.keySet(), reminderOrganisation.getCourseIds(), reminderOrganisation.getEarliestLearningPeriod());
+        proposedNotifications.filterByCourseCompletions(events);
+        reminderOrganisation = organisationReminderService.filterByProposedReminders(reminderOrganisation, proposedNotifications.values());
         Map<String, String> uidToEmailMap = identityService.getUidToEmailMap(proposedNotifications.keySet());
         requiredLearningReminderNotificationService.sendNotifications(jobExecution, proposedNotifications, uidToEmailMap);
         log.info("Deleting {} users from proposed notifications", proposedNotifications.size());
-        organisationReminderService.deleteProposedReminders(proposedNotifications.keySet());
+        organisationReminderService.deleteProposedReminders(reminderOrganisation, proposedNotifications);
     }
 }

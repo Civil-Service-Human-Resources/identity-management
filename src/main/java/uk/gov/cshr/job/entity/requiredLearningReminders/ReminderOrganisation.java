@@ -5,8 +5,10 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import uk.gov.cshr.domain.jobs.requiredLearningReminders.ProposedNotificationMap;
 import uk.gov.cshr.job.entity.JobExecution;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Map;
@@ -35,7 +37,7 @@ public class ReminderOrganisation {
     @JoinColumn
     private JobExecution processedJobExecution;
 
-    @OneToMany(mappedBy = "reminderOrganisation", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "reminderOrganisation", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private Collection<ProposedReminder> proposedReminders = new ArrayList<>();
 
     @OneToMany(mappedBy = "organisation", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
@@ -54,9 +56,18 @@ public class ReminderOrganisation {
         return mandatedLearning.stream().map(ReminderMandatedLearning::getCourse).toList();
     }
 
-    public Map<String, ReminderCourse> getCoursesAsMap() {
-        return getCourses().stream()
-                .collect(Collectors.toMap(ReminderCourse::getCourseId, reminderCourse -> reminderCourse));
+    public Collection<String> getCourseIds() {
+        return getCourses().stream().map(ReminderCourse::getCourseId).toList();
     }
 
+    public LocalDateTime getEarliestLearningPeriod() {
+        return getCourses().stream().map(ReminderCourse::getLearningPeriodStart).min(LocalDateTime::compareTo).stream().findFirst()
+                .orElse(LocalDateTime.of(2000, 1, 1, 0, 0));
+    }
+
+    public ProposedNotificationMap getNotificationMap(Integer userLimit) {
+        Map<String, ProposedReminder> proposedReminders = getProposedReminders().stream().limit(userLimit)
+                .collect(Collectors.toMap(ProposedReminder::getUserUid, p -> p));
+        return new ProposedNotificationMap(proposedReminders, getCourses());
+    }
 }

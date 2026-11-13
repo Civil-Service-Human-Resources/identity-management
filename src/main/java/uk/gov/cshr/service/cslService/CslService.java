@@ -12,9 +12,7 @@ import uk.gov.cshr.service.csrs.FormattedOrganisationalUnitNames;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Collection;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 @Service
 @Slf4j
@@ -45,6 +43,16 @@ public class CslService {
     public Collection<OrganisationalUnitOverview> getOrganisationOverviewsForIds(Collection<Integer> organisationIds) {
         GetOrganisationUnitsFilter params = new GetOrganisationUnitsFilter(organisationIds);
         return client.getOrganisationalUnitOverviews(params).getOrganisationalUnits().stream().toList();
+    }
+
+    public Map<String, Map<String, LocalDateTime>> getCompletedLearnerRecordEventsAsMap(Set<String> userIds, Collection<String> courseIds, LocalDateTime earliestLearningPeriod) {
+        Map<String, Map<String, LocalDateTime>> userToCourseCompletionMap = new HashMap<>();
+        getCompletedLearnerRecordEvents(userIds, courseIds, earliestLearningPeriod).forEach(lre -> {
+            Map<String, LocalDateTime> completionMap = userToCourseCompletionMap.getOrDefault(lre.getLearnerId(), new HashMap<>());
+            completionMap.put(lre.getResourceId(), lre.getEventTimestamp());
+            userToCourseCompletionMap.put(lre.getLearnerId(), completionMap);
+        });
+        return userToCourseCompletionMap;
     }
 
     public Collection<LearnerRecordEvent> getCompletedLearnerRecordEvents(Set<String> userIds, Collection<String> courseIds, LocalDateTime earliestLearningPeriod) {

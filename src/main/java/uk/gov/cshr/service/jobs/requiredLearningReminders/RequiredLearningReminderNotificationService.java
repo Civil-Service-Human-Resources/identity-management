@@ -5,6 +5,7 @@ import uk.gov.cshr.domain.jobs.JobNotificationType;
 import uk.gov.cshr.domain.jobs.requiredLearningReminders.ProposedNotificationMap;
 import uk.gov.cshr.job.entity.JobExecution;
 import uk.gov.cshr.job.entity.JobNotification;
+import uk.gov.cshr.job.entity.requiredLearningReminders.ReminderOrganisation;
 import uk.gov.cshr.job.entity.requiredLearningReminders.RequiredLearningReminderNotification;
 import uk.gov.cshr.job.repository.requiredLearningReminders.RequiredLearningReminderNotificationRepository;
 import uk.gov.cshr.notifications.dto.MessageDto;
@@ -36,27 +37,25 @@ public class RequiredLearningReminderNotificationService {
         this.utilService = utilService;
     }
 
-    public Collection<RequiredLearningReminderNotification> getSentRemindersByUserIdForToday(Collection<String> uids, Collection<String> courseIds) {
+    public Collection<RequiredLearningReminderNotification> getSentRemindersForOrganisationToday(ReminderOrganisation reminderOrganisation) {
         LocalDate today = utilService.getNowDate();
-        return repository.getSentReminders(uids, courseIds, today);
+        return repository.getSentReminders(reminderOrganisation.getUserUids(), reminderOrganisation.getCourseIds(), today);
     }
 
     public void sendNotifications(JobExecution job, ProposedNotificationMap proposedNotifications, Map<String, String> uidToEmailMap) {
         Map<String, String> courseIdToTitleMap = proposedNotifications.getCourseIdToTitleMap();
-        proposedNotifications.forEach((userId, reminder) -> Optional.ofNullable(uidToEmailMap.get(reminder.uid()))
-                .ifPresent(email -> {
-                    reminder.deadlineToCourseIds()
-                            .forEach((deadlineDays, courseIds) -> {
-                                MessageDto message = messageService.createRequiredLearningDueMessage(deadlineDays,
-                                        courseIds.stream().map(courseIdToTitleMap::get).toList(), email);
-                                if (notificationService.send(message)) {
-                                    JobNotification notification = jobNotificationService.createAndStoreNotification(job, userId, JobNotificationType.REQUIRED_LEARNING_DUE);
-                                    Collection<RequiredLearningReminderNotification> rlNotifications = courseIds.stream().map(courseId -> new RequiredLearningReminderNotification(notification, courseId))
-                                            .toList();
-                                    repository.saveAll(rlNotifications);
-                                }
-                            });
-                }));
+        proposedNotifications.values().forEach(reminder -> Optional.ofNullable(uidToEmailMap.get(reminder.getUserUid()))
+                .ifPresent(email -> reminder.getDeadlineMap()
+                        .forEach((deadlineDays, courseIds) -> {
+                            MessageDto message = messageService.createRequiredLearningDueMessage(deadlineDays,
+                                    courseIds.stream().map(courseIdToTitleMap::get).toList(), email);
+                            if (notificationService.send(message)) {
+                                JobNotification notification = jobNotificationService.createAndStoreNotification(job, reminder.getUserUid(), JobNotificationType.REQUIRED_LEARNING_DUE);
+                                Collection<RequiredLearningReminderNotification> rlNotifications = courseIds.stream().map(courseId -> new RequiredLearningReminderNotification(notification, courseId))
+                                        .toList();
+                                repository.saveAll(rlNotifications);
+                            }
+                        })));
     }
 
 }
