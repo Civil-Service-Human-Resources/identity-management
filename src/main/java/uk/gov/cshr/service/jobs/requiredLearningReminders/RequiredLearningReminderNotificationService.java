@@ -37,9 +37,20 @@ public class RequiredLearningReminderNotificationService {
         this.utilService = utilService;
     }
 
-    public Collection<RequiredLearningReminderNotification> getSentRemindersForOrganisationToday(ReminderOrganisation reminderOrganisation) {
+    public Collection<RequiredLearningReminderNotification> createAndStoreNotifications(JobExecution job, String uid, Collection<String> courseIds) {
+        JobNotification notification = jobNotificationService.createAndStoreNotification(job, uid, JobNotificationType.REQUIRED_LEARNING_DUE);
+        Collection<RequiredLearningReminderNotification> rlNotifications = courseIds.stream().map(courseId -> new RequiredLearningReminderNotification(notification, courseId))
+                .toList();
+        return repository.saveAll(rlNotifications);
+    }
+
+    public Collection<RequiredLearningReminderNotification> getSentRemindersForOrganisationToday(Collection<String> userUids, Collection<String> courseIds) {
         LocalDate today = utilService.getNowDate();
-        return repository.getSentReminders(reminderOrganisation.getUserUids(), reminderOrganisation.getCourseIds(), today);
+        return repository.getSentReminders(userUids, courseIds, today);
+    }
+
+    public Collection<RequiredLearningReminderNotification> getSentRemindersForOrganisationToday(ReminderOrganisation reminderOrganisation) {
+        return getSentRemindersForOrganisationToday(reminderOrganisation.getUserUids(), reminderOrganisation.getCourseIds());
     }
 
     public void sendNotifications(JobExecution job, ProposedNotificationMap proposedNotifications, Map<String, String> uidToEmailMap) {
@@ -50,10 +61,7 @@ public class RequiredLearningReminderNotificationService {
                             MessageDto message = messageService.createRequiredLearningDueMessage(deadlineDays,
                                     courseIds.stream().map(courseIdToTitleMap::get).toList(), email);
                             if (notificationService.send(message)) {
-                                JobNotification notification = jobNotificationService.createAndStoreNotification(job, reminder.getUserUid(), JobNotificationType.REQUIRED_LEARNING_DUE);
-                                Collection<RequiredLearningReminderNotification> rlNotifications = courseIds.stream().map(courseId -> new RequiredLearningReminderNotification(notification, courseId))
-                                        .toList();
-                                repository.saveAll(rlNotifications);
+                                createAndStoreNotifications(job, reminder.getUserUid(), courseIds);
                             }
                         })));
     }

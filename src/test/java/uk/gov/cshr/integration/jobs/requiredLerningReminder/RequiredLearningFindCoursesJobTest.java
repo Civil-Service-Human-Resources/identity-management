@@ -33,7 +33,7 @@ public class RequiredLearningFindCoursesJobTest extends IntegrationTestBase {
     @Test
     @Transactional
     public void testGenerateOrganisationActionRows() {
-        requiredLearningJobTestData.generateStubs();
+        requiredLearningJobTestData.generateGetMandatedLearningStub();
         jobRunner.run(job);
         List<ReminderMandatedLearning> all = repository.findAll();
         assertEquals(6, all.size());
@@ -55,7 +55,7 @@ public class RequiredLearningFindCoursesJobTest extends IntegrationTestBase {
 
     @Test
     public void testNoRowsGeneratedForExistingRows() {
-        requiredLearningJobTestData.generateStubs();
+        requiredLearningJobTestData.generateGetMandatedLearningStub();
         jobRunner.run(job);
         jobRunner.run(job);
         List<ReminderMandatedLearning> all = repository.findAll();

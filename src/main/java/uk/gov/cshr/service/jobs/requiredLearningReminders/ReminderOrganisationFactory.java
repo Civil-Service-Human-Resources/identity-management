@@ -4,7 +4,6 @@ import org.springframework.stereotype.Service;
 import uk.gov.cshr.client.cslService.models.RequiredLearningCourseMapResponse;
 import uk.gov.cshr.job.entity.JobExecution;
 import uk.gov.cshr.job.entity.requiredLearningReminders.ReminderCourse;
-import uk.gov.cshr.job.entity.requiredLearningReminders.ReminderMandatedLearning;
 import uk.gov.cshr.job.entity.requiredLearningReminders.ReminderOrganisation;
 
 import java.util.Collection;
@@ -21,8 +20,7 @@ public class ReminderOrganisationFactory {
             ReminderCourse course = new ReminderCourse(courseId, learningPeriods.getTitle(), lp.getLearningPeriodStartTimestamp(), daysToDeadline);
             lp.getOrganisationIds().forEach(orgId -> {
                 ReminderOrganisation organisation = organisations.computeIfAbsent(orgId, id -> new ReminderOrganisation(job, id));
-                ReminderMandatedLearning mandatedLearning = new ReminderMandatedLearning(organisation, course);
-                organisation.getMandatedLearning().add(mandatedLearning);
+                organisation.addCourse(course);
             });
         }));
         return organisations.values();

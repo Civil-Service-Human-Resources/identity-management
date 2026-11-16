@@ -8,7 +8,7 @@ import static com.github.tomakehurst.wiremock.client.WireMock.*;
 @Service
 public class CsrsStubService {
 
-    public void getRequiredLearningForCourses(Integer organisationId, Integer page, String response) {
+    public void getCivilServantUids(Integer organisationId, Integer page, String response) {
         stubFor(
                 WireMock.get(urlPathEqualTo("/csrs/civilServants"))
                         .withQueryParam("page", equalTo(page.toString()))
