@@ -8,7 +8,6 @@ import uk.gov.cshr.job.entity.JobExecution;
 import uk.gov.cshr.job.entity.requiredLearningReminders.ProposedReminder;
 import uk.gov.cshr.job.entity.requiredLearningReminders.ReminderOrganisation;
 import uk.gov.cshr.job.entity.requiredLearningReminders.RequiredLearningReminderNotification;
-import uk.gov.cshr.job.repository.requiredLearningReminders.ProposedReminderRepository;
 import uk.gov.cshr.job.repository.requiredLearningReminders.ReminderOrganisationRepository;
 import uk.gov.cshr.service.cslService.CslService;
 import uk.gov.cshr.utils.IUtilService;
@@ -22,14 +21,12 @@ public class OrganisationReminderService {
 
     private final ReminderOrganisationFactory reminderOrganisationFactory;
     private final ReminderOrganisationRepository reminderOrganisationRepository;
-    private final ProposedReminderRepository proposedReminderRepository;
     private final CslService cslService;
     private final IUtilService utilService;
 
-    public OrganisationReminderService(ReminderOrganisationFactory reminderOrganisationFactory, ReminderOrganisationRepository organisationUnitActionRepository, ProposedReminderRepository proposedReminderRepository, CslService cslService, IUtilService utilService) {
+    public OrganisationReminderService(ReminderOrganisationFactory reminderOrganisationFactory, ReminderOrganisationRepository organisationUnitActionRepository, CslService cslService, IUtilService utilService) {
         this.reminderOrganisationFactory = reminderOrganisationFactory;
         this.reminderOrganisationRepository = organisationUnitActionRepository;
-        this.proposedReminderRepository = proposedReminderRepository;
         this.cslService = cslService;
         this.utilService = utilService;
     }
@@ -42,7 +39,6 @@ public class OrganisationReminderService {
         }
         log.info("Found {} users", reminderOrganisation.getProposedReminders().size());
         return reminderOrganisation;
-//        return ProposedNotificationMap.build(reminderOrganisation);
     }
 
     public Collection<ReminderOrganisation> fetchAndStoreOrganisationReminderActions(JobExecution job, Integer daysToDeadline) {
@@ -67,8 +63,10 @@ public class OrganisationReminderService {
     }
 
     public void storeUidsForOrganisation(JobExecution job, ReminderOrganisation reminderOrganisation, Collection<String> uids) {
-        Collection<ProposedReminder> proposedReminders = uids.stream().map(uid -> new ProposedReminder(reminderOrganisation, uid)).toList();
-        reminderOrganisation.getProposedReminders().addAll(proposedReminders);
+        if (!uids.isEmpty()) {
+            Collection<ProposedReminder> proposedReminders = uids.stream().map(uid -> new ProposedReminder(reminderOrganisation, uid)).toList();
+            reminderOrganisation.getProposedReminders().addAll(proposedReminders);
+        }
         reminderOrganisation.setProcessedJobExecution(job);
         reminderOrganisationRepository.save(reminderOrganisation);
     }

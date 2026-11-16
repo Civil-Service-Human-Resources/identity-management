@@ -2,9 +2,18 @@ package uk.gov.cshr.integration.jobs.requiredLerningReminder;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import uk.gov.cshr.job.entity.JobExecution;
+import uk.gov.cshr.job.entity.requiredLearningReminders.ProposedReminder;
+import uk.gov.cshr.job.entity.requiredLearningReminders.ReminderCourse;
+import uk.gov.cshr.job.entity.requiredLearningReminders.ReminderOrganisation;
 import uk.gov.cshr.utils.data.ArrayJsonContentBuilder;
 import uk.gov.cshr.utils.data.learnerRecord.JsonLearnerRecordEventBuilder;
 import uk.gov.cshr.utils.stub.StubService;
+
+import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.List;
+import java.util.stream.Stream;
 
 @Service
 public class RequiredLearningJobTestData {
@@ -12,7 +21,31 @@ public class RequiredLearningJobTestData {
     @Autowired
     private StubService stubService;
 
-    public void generateStubs() {
+
+    public Collection<ReminderOrganisation> generateReminderOrganisations(JobExecution findCoursesJob) {
+        ReminderCourse course1Aud1 = new ReminderCourse("course1", "course 1", LocalDateTime.of(2022, 1, 1, 0, 0, 0), 30);
+        ReminderCourse course1Aud2 = new ReminderCourse("course1", "course 1", LocalDateTime.of(2021, 1, 1, 0, 0, 0), 30);
+        ReminderCourse course2 = new ReminderCourse("course2", "course 2", LocalDateTime.of(2022, 1, 1, 0, 0, 0), 30);
+        ReminderOrganisation org3 = new ReminderOrganisation(findCoursesJob, 3);
+        org3.addCourse(course1Aud1);
+        org3.addCourse(course2);
+        ReminderOrganisation org4 = new ReminderOrganisation(findCoursesJob, 4);
+        org4.addCourse(course1Aud1);
+        org4.addCourse(course2);
+        ReminderOrganisation org5 = new ReminderOrganisation(findCoursesJob, 5);
+        org5.addCourse(course1Aud2);
+        org5.addCourse(course2);
+        return List.of(org3, org4, org5);
+    }
+
+    public Collection<ProposedReminder> generateProposedReminders(JobExecution findUsersJob, ReminderOrganisation reminderOrganisation) {
+        Collection<ProposedReminder> proposedReminders = Stream.of("uid1", "uid2", "uid3", "uid4", "uid5", "uid6").map(uid -> new ProposedReminder(reminderOrganisation, uid)).toList();
+        reminderOrganisation.getProposedReminders().addAll(proposedReminders);
+        reminderOrganisation.setProcessedJobExecution(findUsersJob);
+        return proposedReminders;
+    }
+
+    public void generateGetMandatedLearningStub() {
         stubService.getIdentityServiceStubService().getClientToken();
         stubService.getCslServiceStubService().getRequiredLearningForCourses("2023-01-02", "{}");
         stubService.getCslServiceStubService().getRequiredLearningForCourses("2023-01-15", "{}");
@@ -45,7 +78,11 @@ public class RequiredLearningJobTestData {
                     }
                 }
                 """);
-        stubService.getCsrsStubService().getRequiredLearningForCourses(3, 0, """
+    }
+
+    public void generateGetCivilServantUidsStub() {
+        stubService.getIdentityServiceStubService().getClientToken();
+        stubService.getCsrsStubService().getCivilServantUids(3, 0, """
                 {
                     "content": [
                         "uid1",
@@ -58,6 +95,10 @@ public class RequiredLearningJobTestData {
                     "totalPages": 1
                 }
                 """);
+    }
+
+    public void generateGetLearnerRecordEventStubs() {
+        stubService.getIdentityServiceStubService().getClientToken();
         String learnerRecordEventResponse = ArrayJsonContentBuilder.create(
                 JsonLearnerRecordEventBuilder.create("uid1", "course1", "2021-01-01T00:00:00"),
                 JsonLearnerRecordEventBuilder.create("uid2", "course1", "2023-01-01T00:00:00"),
@@ -82,6 +123,10 @@ public class RequiredLearningJobTestData {
                     "eventTypes" : [ "COMPLETE_COURSE" ]
                 }
                 """, learnerRecordEventResponse);
+    }
+
+    public void generateNotificationStubs() {
+        stubService.getIdentityServiceStubService().getClientToken();
         stubService.getNotificationServiceStubService().sendBulkEmails("""
                 {
                     "emails": [
@@ -170,4 +215,5 @@ public class RequiredLearningJobTestData {
                 }
                 """);
     }
+
 }

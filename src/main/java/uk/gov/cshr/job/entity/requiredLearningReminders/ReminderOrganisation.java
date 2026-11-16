@@ -48,6 +48,10 @@ public class ReminderOrganisation {
         this.organisationId = organisationId;
     }
 
+    public void addCourse(ReminderCourse course) {
+        getMandatedLearning().add(new ReminderMandatedLearning(this, course));
+    }
+
     public Collection<String> getUserUids() {
         return proposedReminders.stream().map(ProposedReminder::getUserUid).toList();
     }
