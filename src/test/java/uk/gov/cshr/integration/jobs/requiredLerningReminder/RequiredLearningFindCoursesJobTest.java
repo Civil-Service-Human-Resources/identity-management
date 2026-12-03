@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 import uk.gov.cshr.integration.IntegrationTestBase;
 import uk.gov.cshr.job.entity.requiredLearningReminders.ReminderMandatedLearning;
 import uk.gov.cshr.job.repository.requiredLearningReminders.ReminderMandatedLearningRepository;
+import uk.gov.cshr.job.repository.requiredLearningReminders.ReminderOrganisationRepository;
 import uk.gov.cshr.service.jobs.JobRunner;
 import uk.gov.cshr.service.jobs.requiredLearningReminders.findCourses.RequiredLearningReminderFindCoursesJob;
 
@@ -24,6 +25,9 @@ public class RequiredLearningFindCoursesJobTest extends IntegrationTestBase {
     private RequiredLearningReminderFindCoursesJob job;
 
     @Autowired
+    private ReminderOrganisationRepository organisationRepository;
+
+    @Autowired
     private JobRunner jobRunner;
 
     @Autowired
@@ -35,6 +39,7 @@ public class RequiredLearningFindCoursesJobTest extends IntegrationTestBase {
     @AfterEach
     public void after() {
         repository.deleteAll();
+        organisationRepository.deleteAll();
     }
 
     @Test
