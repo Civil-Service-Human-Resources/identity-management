@@ -20,7 +20,7 @@ public class JobRunner {
             job.run(jobExecution);
             jobService.saveJob(jobExecution);
         } catch (Exception e) {
-            log.error("Required learning notification job failed: {}", String.valueOf(e));
+            log.error("{} job failed: {}", job.getJobType(), String.valueOf(e));
             jobService.failJob(jobExecution);
             throw e;
         }
