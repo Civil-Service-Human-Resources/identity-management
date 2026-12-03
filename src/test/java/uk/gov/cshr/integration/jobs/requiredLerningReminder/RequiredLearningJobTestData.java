@@ -141,7 +141,8 @@ public class RequiredLearningJobTestData {
                             "name": "REQUIRED_LEARNING_DUE",
                             "personalisation": {
                                 "periodPermission": "30 days",
-                                "requiredLearning": ["course 2", "course 1"]
+                                "requiredLearning": ["course 2", "course 1"],
+                                "email address": "uid6@email.com"
                             },
                             "recipient": "uid6@email.com"
                         }
@@ -159,7 +160,8 @@ public class RequiredLearningJobTestData {
                     "name" : "REQUIRED_LEARNING_DUE",
                     "personalisation" : {
                       "periodPermission" : "30 days",
-                      "requiredLearning" : [ "course 1" ]
+                      "requiredLearning" : [ "course 1" ],
+                      "email address": "uid4@email.com"
                     },
                     "recipient" : "uid4@email.com"
                   } ]
@@ -175,7 +177,8 @@ public class RequiredLearningJobTestData {
                   "emails" : [ {
                     "personalisation" : {
                       "periodPermission" : "30 days",
-                      "requiredLearning" : [ "course 2", "course 1" ]
+                      "requiredLearning" : [ "course 2", "course 1" ],
+                      "email address": "uid5@email.com"
                     },
                     "recipient" : "uid5@email.com",
                     "name" : "REQUIRED_LEARNING_DUE"
@@ -192,7 +195,8 @@ public class RequiredLearningJobTestData {
                   "emails" : [ {
                     "personalisation" : {
                       "periodPermission" : "30 days",
-                      "requiredLearning" : [ "course 2", "course 1" ]
+                      "requiredLearning" : [ "course 2", "course 1" ],
+                      "email address": "uid3@email.com"
                     },
                     "recipient" : "uid3@email.com",
                     "name" : "REQUIRED_LEARNING_DUE"
@@ -209,7 +213,8 @@ public class RequiredLearningJobTestData {
                   "emails" : [ {
                     "personalisation" : {
                       "periodPermission" : "30 days",
-                      "requiredLearning" : [ "course 2", "course 1" ]
+                      "requiredLearning" : [ "course 2", "course 1" ],
+                      "email address": "uid1@email.com"
                     },
                     "recipient" : "uid1@email.com",
                     "name" : "REQUIRED_LEARNING_DUE"

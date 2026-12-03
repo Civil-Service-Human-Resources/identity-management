@@ -88,6 +88,7 @@ public class MessageService {
         Map<String, Object> personalisation = new HashMap<>();
         personalisation.put("periodPermission", String.format("%s days", deadlineDays));
         personalisation.put("requiredLearning", courseTitles);
+        personalisation.put("email address", email);
         return messageDtoFactory.create(email, requiredLearningTemplateName, personalisation);
     }
 
