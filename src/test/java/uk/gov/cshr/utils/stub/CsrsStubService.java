@@ -10,7 +10,7 @@ public class CsrsStubService {
 
     public void getCivilServantUids(Integer organisationId, Integer page, String response) {
         stubFor(
-                WireMock.get(urlPathEqualTo("/csrs/civilServants"))
+                WireMock.get(urlPathEqualTo("/csrs/civilServants/uids"))
                         .withQueryParam("page", equalTo(page.toString()))
                         .withQueryParam("size", equalTo("200"))
                         .withQueryParam("organisationId", equalTo(organisationId.toString()))

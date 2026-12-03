@@ -1,5 +1,6 @@
 package uk.gov.cshr.integration.jobs.requiredLerningReminder;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
@@ -7,6 +8,7 @@ import uk.gov.cshr.domain.jobs.JobType;
 import uk.gov.cshr.integration.IntegrationTestBase;
 import uk.gov.cshr.job.entity.JobExecution;
 import uk.gov.cshr.job.entity.requiredLearningReminders.ProposedReminder;
+import uk.gov.cshr.job.entity.requiredLearningReminders.ReminderOrganisation;
 import uk.gov.cshr.job.repository.requiredLearningReminders.ProposedReminderRepository;
 import uk.gov.cshr.job.repository.requiredLearningReminders.ReminderOrganisationRepository;
 import uk.gov.cshr.service.jobs.JobRunner;
@@ -41,12 +43,18 @@ public class RequiredLearningFindUsersJobTest extends IntegrationTestBase {
     @Autowired
     private RequiredLearningReminderNotificationService requiredLearningReminderNotificationService;
 
+    @AfterEach
+    public void after() {
+        organisationRepository.deleteAll();
+    }
+
     @Test
     @Transactional
     public void testRun() {
         JobExecution findCoursesJob = jobService.createJob(JobType.REQUIRED_LEARNING_NOTIFICATION_FIND_COURSES);
         requiredLearningJobTestData.generateGetCivilServantUidsStub();
-        organisationRepository.saveAll(requiredLearningJobTestData.generateReminderOrganisations(findCoursesJob));
+        Collection<ReminderOrganisation> reminderOrganisations = requiredLearningJobTestData.generateReminderOrganisations(findCoursesJob);
+        organisationRepository.saveAll(reminderOrganisations);
         jobRunner.run(findUsersJob);
         Collection<ProposedReminder> reminders = repository.findAll();
         assertEquals(6, reminders.size());
