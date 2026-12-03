@@ -33,8 +33,8 @@ public class OrganisationReminderService {
 
     public ReminderOrganisation fetchReminderOrganisationForUnprocessedUsers() {
         ReminderOrganisation reminderOrganisation = reminderOrganisationRepository.findFirstByProposedRemindersNotEmpty();
-        if (reminderOrganisation.getProposedReminders().isEmpty()) {
-            log.info("No users found for department {}. Skipping", reminderOrganisation.getOrganisationId());
+        if (reminderOrganisation == null || reminderOrganisation.getProposedReminders().isEmpty()) {
+            log.info("No reminders found. Skipping");
             return null;
         }
         log.info("Found {} users", reminderOrganisation.getProposedReminders().size());
