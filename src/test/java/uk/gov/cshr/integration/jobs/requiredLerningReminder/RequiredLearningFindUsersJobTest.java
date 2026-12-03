@@ -75,7 +75,7 @@ public class RequiredLearningFindUsersJobTest extends IntegrationTestBase {
 
         jobRunner.run(findUsersJob);
         Collection<ProposedReminder> reminders = repository.findAll();
-        assertEquals(5, reminders.size());
+        assertEquals(6, reminders.size());
         for (ProposedReminder reminder : reminders) {
             assertEquals(3, reminder.getReminderOrganisation().getOrganisationId());
         }

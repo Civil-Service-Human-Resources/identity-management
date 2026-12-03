@@ -1,5 +1,6 @@
 package uk.gov.cshr.integration.jobs.requiredLerningReminder;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,6 +30,11 @@ public class RequiredLearningFindCoursesJobTest extends IntegrationTestBase {
 
     @Autowired
     private RequiredLearningJobTestData requiredLearningJobTestData;
+
+    @AfterEach
+    public void after() {
+        repository.deleteAll();
+    }
 
     @Test
     @Transactional
