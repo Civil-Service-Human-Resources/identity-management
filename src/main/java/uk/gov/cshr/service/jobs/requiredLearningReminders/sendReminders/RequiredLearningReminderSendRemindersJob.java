@@ -41,6 +41,7 @@ public class RequiredLearningReminderSendRemindersJob extends ConfiguredJob<Requ
 
     public void run(JobExecution jobExecution) {
         ReminderOrganisation reminderOrganisation = organisationReminderService.fetchReminderOrganisationForUnprocessedUsers();
+        if (reminderOrganisation == null) return;
         log.info("Filtering users out that have already been sent a reminder today");
         Collection<RequiredLearningReminderNotification> sentRemindersByUserId = requiredLearningReminderNotificationService.getSentRemindersForOrganisationToday(reminderOrganisation);
         reminderOrganisation = organisationReminderService.filterBySentNotifications(reminderOrganisation, sentRemindersByUserId);
