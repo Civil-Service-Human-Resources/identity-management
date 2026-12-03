@@ -69,6 +69,7 @@ learnerRecord:
 csrs:
   serviceUrl: ${REGISTRY_SERVICE_URL:http://localhost:9002}
   civilServantUrl: "/civilServants"
+  civilServantUidUrl: "/${csrs.civilServantUrl}/uids"
   deleteUrl: "${csrs.civilServantUrl}/%s/delete"
   getCivilServant: "${csrs.civilServantUrl}/resource/%s"
   getAgencyToken: "/agencyTokens"

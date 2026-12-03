@@ -1,5 +1,6 @@
 package uk.gov.cshr.integration.jobs.requiredLerningReminder;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -48,6 +49,11 @@ public class RequiredLearningSendRemindersJobTest extends IntegrationTestBase {
     private ReminderOrganisationRepository reminderOrganisationRepository;
     @Autowired
     private RequiredLearningReminderNotificationRepository requiredLearningReminderNotificationRepository;
+
+    @AfterEach
+    public void after() {
+        reminderOrganisationRepository.deleteAll();
+    }
 
     private Identity createIdentity(String uid) {
         Identity i = new Identity();

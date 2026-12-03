@@ -21,6 +21,7 @@ public class CSRSClient implements ICSRSClient {
 
     private final IHttpClient httpClient;
     private final String civilServantUrl;
+    private final String civilServantUidUrl;
     private final String csrsDeleteUrl;
     private final String csrsGetCivilServantUrl;
     private final String agencyTokensUrl;
@@ -28,12 +29,14 @@ public class CSRSClient implements ICSRSClient {
 
     public CSRSClient(@Qualifier("csrsHttpClient") IHttpClient httpClient,
                       @Value("${csrs.civilServantUrl}") String civilServantUrl,
+                      @Value("${csrs.civilServantUidUrl}") String civilServantUidUrl,
                       @Value("${csrs.deleteUrl}") String csrsDeleteUrl,
                       @Value("${csrs.getCivilServant}") String csrsGetCivilServantUrl,
                       @Value("${csrs.getAgencyToken}") String agencyTokensUrl,
                       @Value("${csrs.updateOtherOrgUnitsUrl}") String updateOtherOrgUnitsUrl) {
         this.httpClient = httpClient;
         this.civilServantUrl = civilServantUrl;
+        this.civilServantUidUrl = civilServantUidUrl;
         this.csrsDeleteUrl = csrsDeleteUrl;
         this.csrsGetCivilServantUrl = csrsGetCivilServantUrl;
         this.agencyTokensUrl = agencyTokensUrl;
@@ -72,7 +75,7 @@ public class CSRSClient implements ICSRSClient {
 
     @Override
     public List<String> getCivilServantUidsForOrganisation(Integer organisationId) {
-        UriComponentsBuilder url = UriComponentsBuilder.fromPath(civilServantUrl);
+        UriComponentsBuilder url = UriComponentsBuilder.fromPath(civilServantUidUrl);
         url.queryParam("organisationId", organisationId);
         return httpClient.getPaginatedRequest(StringPagedResponse.class, url, 200);
     }
