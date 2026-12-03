@@ -15,6 +15,7 @@ public class JobRunner {
     }
 
     public void run(Job job) {
+        log.info("Running job {}", job.getJobType());
         JobExecution jobExecution = jobService.createJob(job.getJobType());
         try {
             job.run(jobExecution);

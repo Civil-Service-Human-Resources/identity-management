@@ -24,6 +24,9 @@ public class RequiredLearningReminderFindCoursesJob extends ConfiguredJob<Requir
     }
 
     public void run(JobExecution jobExecution) {
-        config.getDaysToRemind().forEach(daysToDeadline -> organisationReminderService.fetchAndStoreOrganisationReminderActions(jobExecution, daysToDeadline));
+        config.getDaysToRemind().forEach(daysToDeadline -> {
+            log.info("Getting mandated learning due in {}", daysToDeadline);
+            organisationReminderService.fetchAndStoreOrganisationReminderActions(jobExecution, daysToDeadline);
+        });
     }
 }
