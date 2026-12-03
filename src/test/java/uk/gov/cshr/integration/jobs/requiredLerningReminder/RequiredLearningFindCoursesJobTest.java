@@ -15,6 +15,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class RequiredLearningFindCoursesJobTest extends IntegrationTestBase {
@@ -66,5 +67,11 @@ public class RequiredLearningFindCoursesJobTest extends IntegrationTestBase {
         jobRunner.run(job);
         List<ReminderMandatedLearning> all = repository.findAll();
         assertEquals(6, all.size());
+    }
+
+    @Test
+    public void testNoData() {
+        requiredLearningJobTestData.generateGetMandatedLearningStubEmptyResponse();
+        assertDoesNotThrow(() -> jobRunner.run(job));
     }
 }

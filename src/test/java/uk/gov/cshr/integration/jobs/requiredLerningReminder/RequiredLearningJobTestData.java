@@ -45,6 +45,13 @@ public class RequiredLearningJobTestData {
         return proposedReminders;
     }
 
+    public void generateGetMandatedLearningStubEmptyResponse() {
+        stubService.getIdentityServiceStubService().getClientToken();
+        stubService.getCslServiceStubService().getRequiredLearningForCourses("2023-01-02", "{}");
+        stubService.getCslServiceStubService().getRequiredLearningForCourses("2023-01-15", "{}");
+        stubService.getCslServiceStubService().getRequiredLearningForCourses("2023-01-31", "{}");
+    }
+
     public void generateGetMandatedLearningStub() {
         stubService.getIdentityServiceStubService().getClientToken();
         stubService.getCslServiceStubService().getRequiredLearningForCourses("2023-01-02", "{}");

@@ -96,4 +96,9 @@ public class RequiredLearningSendRemindersJobTest extends IntegrationTestBase {
         assertArrayEquals(new String[]{"course1", "course2"}, reminderMap.get("uid1").toArray());
     }
 
+    @Test
+    public void testNoData() {
+        assertDoesNotThrow(() -> jobRunner.run(sendRemindersJob));
+    }
+
 }

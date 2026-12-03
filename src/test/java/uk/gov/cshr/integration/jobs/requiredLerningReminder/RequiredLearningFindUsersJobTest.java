@@ -19,6 +19,7 @@ import uk.gov.cshr.service.jobs.requiredLearningReminders.findUsers.RequiredLear
 import java.util.Collection;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class RequiredLearningFindUsersJobTest extends IntegrationTestBase {
@@ -79,6 +80,11 @@ public class RequiredLearningFindUsersJobTest extends IntegrationTestBase {
         for (ProposedReminder reminder : reminders) {
             assertEquals(3, reminder.getReminderOrganisation().getOrganisationId());
         }
+    }
+
+    @Test
+    public void testNoData() {
+        assertDoesNotThrow(() -> jobRunner.run(findUsersJob));
     }
 
 }
