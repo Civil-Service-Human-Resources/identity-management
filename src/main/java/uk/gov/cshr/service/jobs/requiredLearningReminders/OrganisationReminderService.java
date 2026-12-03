@@ -53,7 +53,9 @@ public class OrganisationReminderService {
             }
         }
         RequiredLearningCourseMapResponse requiredCourses = cslService.getRequiredLearningMap(dueDate);
+        log.info("Found {} required courses", requiredCourses.size());
         Collection<ReminderOrganisation> organisations = reminderOrganisationFactory.createReminderOrganisations(job, requiredCourses, daysToDeadline);
+        log.info("Found {} organisations from courses", organisations.size());
         reminderOrganisationRepository.saveAll(organisations);
         return actions;
     }
