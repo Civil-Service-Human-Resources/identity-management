@@ -2,6 +2,7 @@ package uk.gov.cshr.service.jobs.requiredLearningReminders.sendReminders;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import uk.gov.cshr.domain.jobs.JobResult;
 import uk.gov.cshr.domain.jobs.JobType;
 import uk.gov.cshr.domain.jobs.requiredLearningReminders.ProposedNotificationMap;
 import uk.gov.cshr.job.entity.JobExecution;
@@ -39,9 +40,9 @@ public class RequiredLearningReminderSendRemindersJob extends ConfiguredJob<Requ
         return JobType.REQUIRED_LEARNING_NOTIFICATION_SEND_NOTIFICATIONS;
     }
 
-    public void run(JobExecution jobExecution) {
+    public JobResult run(JobExecution jobExecution) {
         ReminderOrganisation reminderOrganisation = organisationReminderService.fetchReminderOrganisationForUnprocessedUsers();
-        if (reminderOrganisation == null) return;
+        if (reminderOrganisation == null) return new JobResult(false);
         log.info("Filtering users out that have already been sent a reminder today");
         Collection<RequiredLearningReminderNotification> sentRemindersByUserId = requiredLearningReminderNotificationService.getSentRemindersForOrganisationToday(reminderOrganisation);
         reminderOrganisation = organisationReminderService.filterBySentNotifications(reminderOrganisation, sentRemindersByUserId);
@@ -55,5 +56,6 @@ public class RequiredLearningReminderSendRemindersJob extends ConfiguredJob<Requ
         requiredLearningReminderNotificationService.sendNotifications(jobExecution, proposedNotifications, uidToEmailMap);
         log.info("Deleting {} users from proposed notifications", proposedNotifications.size());
         organisationReminderService.deleteProposedReminders(reminderOrganisation, proposedNotifications);
+        return new JobResult(true);
     }
 }

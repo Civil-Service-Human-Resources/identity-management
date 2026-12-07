@@ -14,4 +14,6 @@ public class BaseJobConfig {
     @NotNull
     private Boolean enabled;
 
+    @NotNull
+    private Boolean deleteIfNoActionTaken;
 }

@@ -2,6 +2,7 @@ package uk.gov.cshr.service.jobs;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import uk.gov.cshr.domain.jobs.JobStatusType;
 import uk.gov.cshr.domain.jobs.JobType;
 import uk.gov.cshr.job.entity.Job;
 import uk.gov.cshr.job.entity.JobExecution;
@@ -11,7 +12,7 @@ import uk.gov.cshr.job.repository.JobRepository;
 import uk.gov.cshr.job.repository.JobStatusRepository;
 import uk.gov.cshr.utils.IUtilService;
 
-import static uk.gov.cshr.domain.jobs.JobStatusType.*;
+import static uk.gov.cshr.domain.jobs.JobStatusType.IN_PROGRESS;
 
 @Service
 @Slf4j
@@ -38,16 +39,15 @@ public class JobService {
         return jobExecution;
     }
 
-    public void failJob(JobExecution job) {
-        log.info("Failing job {}", job.getJob().getJobName());
-        job.setJobStatus(jobStatusRepository.findByJobStatusType(FAILED));
+    public void endJob(JobExecution job, JobStatusType statusType) {
+        log.info("Setting job {} to status {}", job.getJob().getJobName(), statusType.name());
+        job.setEndTimestamp(utilService.getNowDateTime());
+        job.setJobStatus(jobStatusRepository.findByJobStatusType(statusType));
         jobExecutionRepository.save(job);
     }
 
-    public void saveJob(JobExecution job) {
-        log.info("Completing job {}", job.getJob().getJobName());
-        job.setEndTimestamp(utilService.getNowDateTime());
-        job.setJobStatus(jobStatusRepository.findByJobStatusType(COMPLETED));
-        jobExecutionRepository.save(job);
+    public void deleteJob(JobExecution jobExecution) {
+        log.info("Deleting job {}", jobExecution.getJob().getJobName());
+        jobExecutionRepository.delete(jobExecution);
     }
 }

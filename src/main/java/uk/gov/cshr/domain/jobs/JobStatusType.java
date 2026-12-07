@@ -4,7 +4,7 @@ import lombok.Getter;
 
 @Getter
 public enum JobStatusType {
-    PENDING("PENDING"),
+    NO_ACTION("NO_ACTION"),
     IN_PROGRESS("IN_PROGRESS"),
     COMPLETED("COMPLETED"),
     FAILED("FAILED");

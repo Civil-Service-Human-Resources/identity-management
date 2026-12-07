@@ -1,6 +1,5 @@
 package uk.gov.cshr.integration.jobs.requiredLerningReminder;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -8,14 +7,9 @@ import org.springframework.transaction.annotation.Transactional;
 import uk.gov.cshr.domain.jobs.JobType;
 import uk.gov.cshr.identity.entity.Identity;
 import uk.gov.cshr.identity.repository.IdentityRepository;
-import uk.gov.cshr.integration.IntegrationTestBase;
 import uk.gov.cshr.job.entity.JobExecution;
 import uk.gov.cshr.job.entity.requiredLearningReminders.ReminderOrganisation;
-import uk.gov.cshr.job.repository.requiredLearningReminders.ProposedReminderRepository;
-import uk.gov.cshr.job.repository.requiredLearningReminders.ReminderOrganisationRepository;
-import uk.gov.cshr.job.repository.requiredLearningReminders.RequiredLearningReminderNotificationRepository;
 import uk.gov.cshr.service.jobs.JobRunner;
-import uk.gov.cshr.service.jobs.JobService;
 import uk.gov.cshr.service.jobs.requiredLearningReminders.sendReminders.RequiredLearningReminderSendRemindersJob;
 
 import java.util.*;
@@ -24,10 +18,10 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.when;
 
-public class RequiredLearningSendRemindersJobTest extends IntegrationTestBase {
+public class RequiredLearningSendRemindersJobTest extends RequiredLearningJobsTestBase {
 
     /**
-     * Mock out the identity repository because identity flyway scripts are in the identity service
+     * Mock out the identity proposedReminderRepository because identity flyway scripts are in the identity service
      */
     @MockitoBean
     private IdentityRepository identityRepository;
@@ -37,23 +31,6 @@ public class RequiredLearningSendRemindersJobTest extends IntegrationTestBase {
 
     @Autowired
     private JobRunner jobRunner;
-
-    @Autowired
-    private ProposedReminderRepository repository;
-
-    @Autowired
-    private RequiredLearningJobTestData requiredLearningJobTestData;
-    @Autowired
-    private JobService jobService;
-    @Autowired
-    private ReminderOrganisationRepository reminderOrganisationRepository;
-    @Autowired
-    private RequiredLearningReminderNotificationRepository requiredLearningReminderNotificationRepository;
-
-    @AfterEach
-    public void after() {
-        reminderOrganisationRepository.deleteAll();
-    }
 
     private Identity createIdentity(String uid) {
         Identity i = new Identity();
@@ -80,7 +57,7 @@ public class RequiredLearningSendRemindersJobTest extends IntegrationTestBase {
         requiredLearningJobTestData.generateGetLearnerRecordEventStubs();
         requiredLearningJobTestData.generateNotificationStubs();
         jobRunner.run(sendRemindersJob);
-        assertEquals(0, repository.findAll().size());
+        assertEquals(0, proposedReminderRepository.findAll().size());
         Map<String, Collection<String>> reminderMap = new HashMap<>();
         requiredLearningReminderNotificationRepository.findAll()
                 .forEach(n -> {

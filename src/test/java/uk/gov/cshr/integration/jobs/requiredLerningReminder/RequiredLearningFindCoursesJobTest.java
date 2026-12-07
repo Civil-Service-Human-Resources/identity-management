@@ -1,13 +1,10 @@
 package uk.gov.cshr.integration.jobs.requiredLerningReminder;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
-import uk.gov.cshr.integration.IntegrationTestBase;
 import uk.gov.cshr.job.entity.requiredLearningReminders.ReminderMandatedLearning;
 import uk.gov.cshr.job.repository.requiredLearningReminders.ReminderMandatedLearningRepository;
-import uk.gov.cshr.job.repository.requiredLearningReminders.ReminderOrganisationRepository;
 import uk.gov.cshr.service.jobs.JobRunner;
 import uk.gov.cshr.service.jobs.requiredLearningReminders.findCourses.RequiredLearningReminderFindCoursesJob;
 
@@ -19,28 +16,16 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class RequiredLearningFindCoursesJobTest extends IntegrationTestBase {
+public class RequiredLearningFindCoursesJobTest extends RequiredLearningJobsTestBase {
 
     @Autowired
     private RequiredLearningReminderFindCoursesJob job;
-
-    @Autowired
-    private ReminderOrganisationRepository organisationRepository;
 
     @Autowired
     private JobRunner jobRunner;
 
     @Autowired
     private ReminderMandatedLearningRepository repository;
-
-    @Autowired
-    private RequiredLearningJobTestData requiredLearningJobTestData;
-
-    @AfterEach
-    public void after() {
-        repository.deleteAll();
-        organisationRepository.deleteAll();
-    }
 
     @Test
     @Transactional

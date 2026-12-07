@@ -14,6 +14,7 @@ import org.springframework.web.client.RestTemplate;
 @SpringBootApplication
 @EnableMethodSecurity
 @ConfigurationPropertiesScan
+@EnableCaching
 @EnableScheduling
 @EnableCaching
 public class Application {

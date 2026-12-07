@@ -2,6 +2,7 @@ package uk.gov.cshr.service.jobs.requiredLearningReminders.findCourses;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import uk.gov.cshr.domain.jobs.JobResult;
 import uk.gov.cshr.domain.jobs.JobType;
 import uk.gov.cshr.job.entity.JobExecution;
 import uk.gov.cshr.service.jobs.ConfiguredJob;
@@ -23,10 +24,11 @@ public class RequiredLearningReminderFindCoursesJob extends ConfiguredJob<Requir
         return JobType.REQUIRED_LEARNING_NOTIFICATION_FIND_COURSES;
     }
 
-    public void run(JobExecution jobExecution) {
-        config.getDaysToRemind().forEach(daysToDeadline -> {
+    public JobResult run(JobExecution jobExecution) {
+        boolean actionTaken = config.getDaysToRemind().stream().anyMatch(daysToDeadline -> {
             log.info("Getting mandated learning due in {}", daysToDeadline);
-            organisationReminderService.fetchAndStoreOrganisationReminderActions(jobExecution, daysToDeadline);
+            return !organisationReminderService.fetchAndStoreOrganisationReminderActions(jobExecution, daysToDeadline).isEmpty();
         });
+        return new JobResult(actionTaken);
     }
 }

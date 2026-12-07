@@ -11,10 +11,10 @@ CREATE TABLE job_statuses
 );
 
 INSERT INTO job_statuses (job_status)
-VALUES ('PENDING'),
-       ('IN_PROGRESS'),
+VALUES ('IN_PROGRESS'),
        ('COMPLETED'),
-       ('FAILED');
+       ('FAILED'),
+       ('NO_ACTION');
 
 CREATE TABLE job_executions
 (

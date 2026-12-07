@@ -18,4 +18,8 @@ public abstract class ConfiguredJob<C extends BaseJobConfig> implements Job {
         return config.getEnabled();
     }
 
+    @Override
+    public boolean shouldDeleteIfNoActionTaken() {
+        return config.getDeleteIfNoActionTaken();
+    }
 }

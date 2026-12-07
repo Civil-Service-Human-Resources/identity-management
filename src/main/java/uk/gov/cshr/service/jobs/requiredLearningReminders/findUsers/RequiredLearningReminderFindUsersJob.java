@@ -2,6 +2,7 @@ package uk.gov.cshr.service.jobs.requiredLearningReminders.findUsers;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import uk.gov.cshr.domain.jobs.JobResult;
 import uk.gov.cshr.domain.jobs.JobType;
 import uk.gov.cshr.job.entity.JobExecution;
 import uk.gov.cshr.job.entity.requiredLearningReminders.ReminderOrganisation;
@@ -33,11 +34,11 @@ public class RequiredLearningReminderFindUsersJob extends ConfiguredJob<Required
         return JobType.REQUIRED_LEARNING_NOTIFICATION_FIND_USERS;
     }
 
-    public void run(JobExecution jobExecution) {
+    public JobResult run(JobExecution jobExecution) {
         ReminderOrganisation reminderOrganisation = organisationReminderService.fetchUnprocessedRemindersForOrganisation();
         if (reminderOrganisation == null) {
             log.info("No organisations to process. Skipping.");
-            return;
+            return new JobResult(false);
         }
         log.info("Found organisation {}", reminderOrganisation.getOrganisationId());
         Collection<String> uids = csrsService.getCivilServantUidsForOrganisation(reminderOrganisation.getOrganisationId());
@@ -45,5 +46,6 @@ public class RequiredLearningReminderFindUsersJob extends ConfiguredJob<Required
                 .stream().map(RequiredLearningReminderNotification::getUserId).toList();
         uids.removeAll(uidReminders);
         organisationReminderService.storeUidsForOrganisation(jobExecution, reminderOrganisation, uids);
+        return new JobResult(true);
     }
 }
