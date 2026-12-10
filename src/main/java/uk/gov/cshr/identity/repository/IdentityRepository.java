@@ -9,6 +9,8 @@ import org.springframework.stereotype.Repository;
 import uk.gov.cshr.identity.entity.Identity;
 
 import java.time.LocalDateTime;
+import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -43,6 +45,10 @@ public interface IdentityRepository extends JpaRepository<Identity, Long> {
 
     Page<Identity> findAllByEmailContains(Pageable pageable, String email);
 
+    Collection<Identity> findAllByEmailLike(String email);
+
     Optional<Identity> findFirstByUid(String uid);
+
+    Collection<Identity> findAllByUidIn(Collection<String> uids);
 
 }

@@ -14,8 +14,8 @@ import org.springframework.web.client.RestTemplate;
 @SpringBootApplication
 @EnableMethodSecurity
 @ConfigurationPropertiesScan
-@EnableScheduling
 @EnableCaching
+@EnableScheduling
 public class Application {
     @Bean
     public PasswordEncoder passwordEncoder() {

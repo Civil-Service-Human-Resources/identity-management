@@ -1,0 +1,16 @@
+package uk.gov.cshr.domain.jobs;
+
+import lombok.Getter;
+
+@Getter
+public enum JobType {
+    REQUIRED_LEARNING_NOTIFICATION_FIND_COURSES("REQUIRED_LEARNING_NOTIFICATION_FIND_COURSES"),
+    REQUIRED_LEARNING_NOTIFICATION_FIND_USERS("REQUIRED_LEARNING_NOTIFICATION_FIND_USERS"),
+    REQUIRED_LEARNING_NOTIFICATION_SEND_NOTIFICATIONS("REQUIRED_LEARNING_NOTIFICATION_SEND_NOTIFICATIONS");
+
+    private final String name;
+
+    JobType(String name) {
+        this.name = name;
+    }
+}

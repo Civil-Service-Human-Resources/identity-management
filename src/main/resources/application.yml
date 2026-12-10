@@ -68,17 +68,23 @@ learnerRecord:
 
 csrs:
   serviceUrl: ${REGISTRY_SERVICE_URL:http://localhost:9002}
-  deleteUrl: "/civilServants/%s/delete"
-  getCivilServant: "/civilServants/resource/%s"
+  civilServantUrl: "/civilServants"
+  civilServantUidUrl: "/${csrs.civilServantUrl}/uids"
+  deleteUrl: "${csrs.civilServantUrl}/%s/delete"
+  getCivilServant: "${csrs.civilServantUrl}/resource/%s"
   getAgencyToken: "/agencyTokens"
-  updateOtherOrgUnitsUrl: "/civilServants/%s"
+  updateOtherOrgUnitsUrl: "${csrs.civilServantUrl}/%s"
 
 cslService:
   serviceUrl: ${CSL_SERVICE_URL:http://localhost:9003}
   getRequiredLearningUrl: "/api/learning/required/detailed"
+  getOrganisationalUnitsUrl: "/api/organisations"
   getFormattedOrganisationNames: "/api/organisations/formatted_list"
+  getRequiredLearningMapUrl: "/api/learning/required/courses"
   getUserLearningUrl: "/api/learning"
   getDetailedLearningUrl: "/api/learning/detailed"
+  queryLearnerRecordEventsUrl: "/api/learner-record-events/query"
+  queryLearnerRecordEventsMaxPageSize: ${CSL_SERVICE_QUERY_LEARNER_RECORD_EVENT_MAX_PAGE_SIZE:200}
 
 notifications:
   service: ${NOTIFICATION_SERVICE_URL:http://localhost:9006}
@@ -96,6 +102,24 @@ reporting:
     url: "/api/report"
     removeUserDataFromReportUrl: "${reporting.api.url}/remove-user-details"
 
+jobs:
+  required-learning-notification:
+    find-courses:
+      enabled: ${REQUIRED_LEARNING_FIND_COURSES_ENABLED:true}
+      cron: ${REQUIRED_LEARNING_FIND_COURSES_JOB_CRON_SCHEDULE:0 0 1 * * *}
+      days-to-remind: ${REQUIRED_LEARNING_FIND_COURSES_JOB_DAYS_TO_REMIDNERS:30,14,1}
+      delete-if-no-action-taken: ${REQUIRED_LEARNING_FIND_COURSES_JOB_DELETE_IF_NO_ACTION_TAKEN:false}
+    find-users:
+      enabled: ${REQUIRED_LEARNING_FIND_USERS_ENABLED:true}
+      cron: ${REQUIRED_LEARNING_FIND_USERS_JOB_CRON_SCHEDULE:0 */5 0-4 * * *}
+      delete-if-no-action-taken: ${REQUIRED_LEARNING_FIND_USERS_JOB_DELETE_IF_NO_ACTION_TAKEN:true}
+    send-reminders:
+      cron: ${REQUIRED_LEARNING_SEND_REMINDERS_JOB_CRON_SCHEDULE:0 */5 0-4 * * *}
+      enabled: ${REQUIRED_LEARNING_SEND_REMINDERS_ENABLED:true}
+      users-to-process: ${REQUIRED_LEARNING_SEND_REMINDERS_JOB_ROWS_TO_PROCESS:1000}
+      delete-if-no-action-taken: ${REQUIRED_LEARNING_SEND_REMINDERS_JOB_DELETE_IF_NO_ACTION_TAKEN:true}
+
+
 accountPeriodsInMonths:
   deactivation: 13
   notification: 24
@@ -112,6 +136,7 @@ govNotify:
     accountDeletion: ${ACCOUNT_DELETION_TEMPLATE_NAME:ACCOUNT_DELETION_WARNING}
     accountDeleted: ${ACCOUNT_DELETED_TEMPLATE_NAME:ACCOUNT_DELETED}
     reactivation: ${REACTIVATION_TEMPLATE_NAME:ACCOUNT_REACTIVATED}
+    requiredLearningReminder: ${REQUIRED_LEARNING_REMINDER_TEMPLATE_NAME:REQUIRED_LEARNING_DUE}
 
 pagination:
   pageSize: ${PAGINATION_PAGE_SIZE:20}

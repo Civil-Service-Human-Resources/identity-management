@@ -33,7 +33,7 @@ steps:
       publishJUnitResults: false
       testResultsFiles: '**/surefire-reports/TEST-*.xml'
       goals: 'package'
-    displayName: 'Install Maven@4 and Java@8 and package'
+    displayName: 'Install Maven@4 and Java@25 and package'
 
   - task: Docker@2
     inputs:

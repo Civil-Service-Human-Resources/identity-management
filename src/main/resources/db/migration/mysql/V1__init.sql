@@ -1,7 +1,7 @@
 CREATE TABLE jobs
 (
     id       INT PRIMARY KEY AUTO_INCREMENT,
-    job_name VARCHAR(50) NOT NULL
+    job_name VARCHAR(255) NOT NULL
 );
 
 CREATE TABLE job_statuses
@@ -11,10 +11,10 @@ CREATE TABLE job_statuses
 );
 
 INSERT INTO job_statuses (job_status)
-VALUES ('PENDING'),
-       ('IN_PROGRESS'),
+VALUES ('IN_PROGRESS'),
        ('COMPLETED'),
-       ('FAILED');
+       ('FAILED'),
+       ('NO_ACTION');
 
 CREATE TABLE job_executions
 (

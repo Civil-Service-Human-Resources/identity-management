@@ -21,11 +21,11 @@ public class AuthUtils {
         Jwt jwt = Jwt.withTokenValue("mock-token-value")
                 .header("alg", "none")
                 .claim("email", "email@email.com")
-                .claim("user_name", "userId")
+                .claim("user_name", "user")
                 .issuedAt(Instant.now())
                 .expiresAt(Instant.now().plusSeconds(3600))
                 .build();
 
-        return new CustomOAuth2User(authorities, jwt.getClaims(), "user_name", "userId", "email@email.com", jwt);
+        return new CustomOAuth2User(authorities, jwt.getClaims(), "user_name", "user", "email@email.com", jwt);
     }
 }

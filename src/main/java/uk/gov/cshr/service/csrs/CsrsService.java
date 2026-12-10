@@ -3,6 +3,8 @@ package uk.gov.cshr.service.csrs;
 import org.springframework.stereotype.Service;
 import uk.gov.cshr.client.csrs.ICSRSClient;
 
+import java.util.Collection;
+
 @Service
 public class CsrsService {
 
@@ -26,5 +28,9 @@ public class CsrsService {
 
     public String updateOtherOrganisationalUnits(String civilServantId, UpdateOtherOrgUnitsParams updateOtherOrgUnitsParams) {
         return client.updateOtherOrganisationalUnits(civilServantId, updateOtherOrgUnitsParams);
+    }
+
+    public Collection<String> getCivilServantUidsForOrganisation(Integer organisationId) {
+        return client.getCivilServantUidsForOrganisation(organisationId);
     }
 }
